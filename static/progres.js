@@ -76,7 +76,7 @@ async function muat() {
     const daftarSaran = $("saran"); daftarSaran.replaceChildren();
     data.saran.saran.forEach((teks) => { const li = document.createElement("li"); li.textContent = teks; daftarSaran.appendChild(li); });
     $("pendukung").textContent = data.saran.latihan.length ? "Latihan pendukung: " + data.saran.latihan.join(", ") + "." : "";
-    $("status").hidden = true; $("isi").hidden = false;
+    $("status").hidden = true; $("isi").hidden = false; $("metrik-progres").hidden = false;
   } catch (err) {
     $("status").textContent = err.message; $("status").className = "galat";
   }

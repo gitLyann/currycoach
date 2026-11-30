@@ -45,12 +45,13 @@ def test_bot_latihan_membaca_database(bot_offline):
     assert any("Braced Squat" in teks for teks in pesan)
 
 
-def test_bot_catat_tiga_langkah_tersimpan(bot_offline):
+def test_bot_catat_latihan_non_shooting_tidak_menanyakan_tembakan(bot_offline):
     pesan, database = bot_offline
-    for teks in ["/catat", "1", "30", "20"]:
+    for teks in ["/catat", "1", "30"]:
         telegram_bot.proses_update(update_teks(teks))
-    assert any("Berapa lama" in teks for teks in pesan)
+    assert any("Berapa menit" in teks for teks in pesan)
     assert any("Tersimpan" in teks for teks in pesan)
+    assert not any("tembakan yang masuk" in teks for teks in pesan)
     assert len(ambil_sesi_latihan(database, 4242)) == 1
 
 

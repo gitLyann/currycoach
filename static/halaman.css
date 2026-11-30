@@ -1,17 +1,7 @@
-/* Gaya bersama untuk halaman Katalog, Dashboard Latihan, dan Kelola Data.
-   Warna: biru tua #1D428A (utama) dan emas #FFC72C (aksen), kontras teks sesuai WCAG AA. */
-:root { --biru: #1D428A; --emas: #FFC72C; --teks: #1c2128; --muted: #4b5563;
-        --bg: #f4f6fb; --kartu: #fff; --garis: #dbe1ee; --hijau: #15803d; --merah: #b91c1c; }
+/* Gaya konten Katalog, Dashboard Latihan, dan Kelola Data.
+   Shell/navigasi memakai base.html + style.css agar tampilan identik di semua halaman.
+   Variabel warna didefinisikan sekali melalui .workspace di style.css. */
 * { box-sizing: border-box; }
-body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--teks);
-       background: var(--bg); line-height: 1.5; -webkit-text-size-adjust: 100%; }
-.bar { background: var(--biru); color: #fff; display: flex; align-items: center; justify-content: space-between;
-       flex-wrap: wrap; gap: 8px; padding: 10px 20px; border-bottom: 4px solid var(--emas); }
-.brand { color: #fff; text-decoration: none; font-size: 1.15rem; }
-.bar nav { display: flex; gap: 6px; flex-wrap: wrap; }
-.bar nav a { color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; min-height: 40px; display: inline-flex; align-items: center; }
-.bar nav a:hover { background: rgba(255,255,255,.15); }
-.bar nav a.aktif { background: #fff; color: var(--biru); font-weight: 700; }
 .wrap { max-width: 1000px; margin: 0 auto; padding: 22px 16px 40px; }
 h1 { margin: 0 0 4px; font-size: 1.6rem; color: var(--biru); }
 h2 { font-size: 1.1rem; margin: 0 0 10px; }
@@ -66,7 +56,6 @@ th { color: var(--biru); }
 
 @media (max-width: 700px) {
   .dua { grid-template-columns: 1fr; }
-  .bar { padding: 10px 12px; }
   .batang { grid-template-columns: 90px 1fr 46px; }
   /* tabel menjadi daftar kartu agar tidak perlu digeser */
   table.responsif, table.responsif tbody, table.responsif tr, table.responsif td { display: block; width: 100%; }

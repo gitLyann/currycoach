@@ -13,9 +13,11 @@ if str(ROOT) not in sys.path:
 import requests
 from bs4 import BeautifulSoup
 
+from chatbot.galat import SumberDataError
 from chatbot.database import init_db, simpan_latihan, simpan_referensi
 from config import DATABASE, REFERENCE_DIR, USER_AGENT, WGER_API_URL
 
+LATIHAN_BASKET = ROOT / "data" / "latihan_basket.json"
 SNAPSHOT = REFERENCE_DIR.parent / "exercises_wger.json"
 
 
@@ -75,17 +77,35 @@ def normalisasi_latihan(item: dict) -> dict:
     }
 
 
+def iter_wger(limit: int = 150, timeout: int = 30):
+    """Generator: ambil latihan dari API wger halaman demi halaman memakai yield.
+
+    Latihan dikirim satu per satu begitu halaman diterima, tanpa menunggu semua halaman
+    selesai (hemat memori), dan berhenti tepat saat `limit` tercapai.
+    """
+    batas = max(1, min(int(limit), 500))
+    url, params = WGER_API_URL, {"language": 2, "limit": min(batas, 100)}
+    terkirim = 0
+    while url and terkirim < batas:
+        try:
+            response = requests.get(url, params=params, headers={"User-Agent": USER_AGENT},
+                                    timeout=timeout)
+            response.raise_for_status()
+            data = response.json()
+        except requests.RequestException as exc:
+            # "raise ... from exc" menyimpan penyebab asli sebagai rantai exception
+            raise SumberDataError(f"Gagal mengambil data wger: {exc}") from exc
+        for item in data.get("results", []):
+            if terkirim >= batas:
+                return
+            yield normalisasi_latihan(item)
+            terkirim += 1
+        url, params = data.get("next"), None        # halaman berikutnya sudah lengkap di URL
+
+
 def ambil_wger(limit: int = 150, timeout: int = 30) -> list[dict]:
-    """Ambil daftar latihan dari API publik wger."""
-    response = requests.get(
-        WGER_API_URL,
-        params={"language": 2, "limit": max(1, min(int(limit), 500))},
-        headers={"User-Agent": USER_AGENT},
-        timeout=timeout,
-    )
-    response.raise_for_status()
-    hasil = response.json().get("results", [])
-    return [normalisasi_latihan(item) for item in hasil]
+    """Ambil daftar latihan dari API publik wger (mengumpulkan hasil generator)."""
+    return list(iter_wger(limit, timeout))
 
 
 def tulis_snapshot(data: list[dict], path: Path = SNAPSHOT) -> None:
@@ -112,7 +132,10 @@ def jalankan_impor(database: str, reference_dir: Path = REFERENCE_DIR,
         latihan = ambil_wger(limit)
         tulis_snapshot(latihan, Path(snapshot))
     jumlah_latihan = simpan_latihan(database, latihan)
+    basket = baca_snapshot(Path(LATIHAN_BASKET)) if Path(LATIHAN_BASKET).exists() else []
+    simpan_latihan(database, basket)
     return {
+        "latihan_basket": len(basket),
         "referensi_dibaca": len(referensi),
         "referensi_baru": jumlah_referensi,
         "latihan_diimpor": jumlah_latihan,

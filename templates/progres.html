@@ -1,52 +1,59 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1D428A">
-  <title>Dashboard Latihan | {{ tema.bot_name }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='halaman.css') }}">
-</head>
-<body>
-  <header class="bar">
-    <a class="brand" href="/">🏀 <b>{{ tema.bot_name }}</b></a>
-    <nav aria-label="Menu utama">
-      <a href="/">Chat</a>
-      <a href="/katalog">Katalog latihan</a>
-      <a class="aktif" href="#">Latihan saya</a>
-    </nav>
-  </header>
-  <main class="wrap">
-    <h1>Latihan Saya</h1>
-    <p class="lead">Perkembangan latihanmu yang dicatat lewat bot Telegram.</p>
-    <p id="status" role="status" class="lead">Memuat...</p>
+{% extends "base.html" %}
+{% block title %}Dashboard Latihan | {{ tema.bot_name }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='halaman.css') }}">{% endblock %}
+{% block breadcrumb %}Ruang belajar <span>/</span> <strong>Latihan saya</strong>{% endblock %}
 
-    <div id="isi" hidden>
-      <section class="angka" aria-label="Ringkasan 7 hari">
-        <div class="kartu"><strong id="a-sesi">0</strong><span>Sesi (7 hari)</span></div>
-        <div class="kartu"><strong id="a-menit">0</strong><span>Menit (7 hari)</span></div>
-        <div class="kartu"><strong id="a-rata">0</strong><span>Rata-rata menit per sesi</span></div>
-        <div class="kartu"><strong id="a-tembakan">0</strong><span>Tembakan masuk (7 hari)</span></div>
-      </section>
+{% block summary %}
+<section class="metric-strip" id="metrik-progres" aria-label="Ringkasan latihan" hidden>
+  <article class="metric-card">
+    <span class="metric-card-label">Sesi (7 hari)</span>
+    <strong class="metric-card-value" id="a-sesi">0</strong>
+    <span class="metric-card-note">jumlah latihan tercatat</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-card-label">Menit (7 hari)</span>
+    <strong class="metric-card-value" id="a-menit">0</strong>
+    <span class="metric-card-note">total durasi latihan</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-card-label">Rata-rata</span>
+    <strong class="metric-card-value" id="a-rata">0</strong>
+    <span class="metric-card-note">menit per sesi</span>
+  </article>
+  <article class="metric-card">
+    <span class="metric-card-label">Tembakan masuk</span>
+    <strong class="metric-card-value" id="a-tembakan">0</strong>
+    <span class="metric-card-note">dari catatan Telegram</span>
+  </article>
+</section>
+{% endblock %}
 
-      <section class="kartu" style="margin-bottom:14px">
-        <h2>Menit latihan 14 hari terakhir</h2>
-        <svg id="grafik" class="grafik" viewBox="0 0 560 190" role="img" aria-label="Grafik batang menit latihan per hari"></svg>
-      </section>
+{% block content %}
+<section class="content-area">
+  <h1>Latihan Saya</h1>
+  <p class="lead">Perkembangan latihanmu yang dicatat lewat bot Telegram.</p>
+  <p id="status" role="status" class="lead">Memuat...</p>
 
-      <div class="dua">
-        <section class="kartu"><h2>Porsi latihan (30 hari)</h2><div id="kategori"></div></section>
-        <section class="kartu"><h2>Saran untukmu</h2><ul id="saran" class="saran"></ul><p id="pendukung"></p></section>
-      </div>
+  <div id="isi" hidden>
+    <section class="kartu" style="margin-bottom:14px">
+      <h2>Menit latihan 14 hari terakhir</h2>
+      <svg id="grafik" class="grafik" viewBox="0 0 560 190" role="img" aria-label="Grafik batang menit latihan per hari"></svg>
+    </section>
 
-      <section class="kartu">
-        <h2>Sesi terbaru</h2>
-        <div class="tabel-bungkus">
-          <table class="responsif"><thead><tr><th>Waktu</th><th>Latihan</th><th>Kategori</th><th>Menit</th><th>Tembakan masuk</th></tr></thead>
-          <tbody id="sesi"></tbody></table>
-        </div>
-      </section>
+    <div class="dua">
+      <section class="kartu"><h2>Porsi latihan (30 hari)</h2><div id="kategori"></div></section>
+      <section class="kartu"><h2>Saran untukmu</h2><ul id="saran" class="saran"></ul><p id="pendukung"></p></section>
     </div>
-  </main>
-  <script src="{{ url_for('static', filename='progres.js') }}" defer></script>
-</body>
-</html>
+
+    <section class="kartu table-card">
+      <h2>Sesi terbaru</h2>
+      <div class="tabel-bungkus">
+        <table class="responsif"><thead><tr><th>Waktu</th><th>Latihan</th><th>Kategori</th><th>Menit</th><th>Tembakan masuk</th></tr></thead>
+          <tbody id="sesi"></tbody></table>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='progres.js') }}" defer></script>{% endblock %}

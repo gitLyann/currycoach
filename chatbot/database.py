@@ -255,9 +255,15 @@ def simpan_latihan(database: str | Path, exercises: list[dict]) -> int:
 
 def cari_latihan(database: str | Path, level: str | None = None,
                  alat: str | None = None, otot: str | None = None,
-                 limit: int = 5) -> list[dict]:
-    """Cari katalog latihan dengan filter level, alat, dan otot."""
+                 limit: int = 5, kata: str | None = None) -> list[dict]:
+    """Cari katalog latihan dengan filter level, alat, otot, dan kata kunci bebas.
+
+    Latihan basket buatan CurryCoach (source 'curry') ditampilkan lebih dulu.
+    """
     klausa, nilai = [], []
+    if kata:
+        klausa.append("(lower(name) LIKE ? OR lower(category) LIKE ?)")
+        nilai.extend([f"%{str(kata).strip().lower()}%"] * 2)
     if level:
         klausa.append("lower(level) = ?")
         nilai.append(str(level).strip().lower())
@@ -278,8 +284,23 @@ def cari_latihan(database: str | Path, level: str | None = None,
     with get_connection(database) as connection:
         rows = connection.execute(
             "SELECT id, name, category, equipment, muscles, level, description "
-            f"FROM exercises{where} ORDER BY id LIMIT ?",
+            f"FROM exercises{where} "
+            "ORDER BY CASE WHEN source = 'curry' THEN 0 ELSE 1 END, id LIMIT ?",
             nilai,
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def latihan_populer(database: str | Path, limit: int = 6) -> list[dict]:
+    """Satu latihan basket pertama dari tiap kategori, untuk daftar awal pada /catat."""
+    with get_connection(database) as connection:
+        rows = connection.execute(
+            """SELECT id, name, category, equipment, muscles, level, description
+               FROM exercises
+               WHERE source = 'curry' AND id IN (
+                   SELECT MIN(id) FROM exercises WHERE source = 'curry' GROUP BY category)
+               ORDER BY id LIMIT ?""",
+            (max(1, min(int(limit), 20)),),
         ).fetchall()
     return [dict(row) for row in rows]
 

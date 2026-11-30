@@ -10,10 +10,11 @@ from analytics.laporan import format_laporan, ringkasan_mingguan
 from analytics.rekomendasi import format_rekomendasi, rekomendasi
 from chatbot.database import (
     ambil_latihan, ambil_riwayat, cari_latihan, daftar_sesi_telegram,
-    info_sesi_aktif, pengguna_perlu_pengingat, pilih_sesi_telegram,
+    info_sesi_aktif, latihan_populer, pengguna_perlu_pengingat, pilih_sesi_telegram,
     sesi_aktif_telegram, sesi_baru_telegram, simpan_pesan, simpan_sesi_latihan,
 )
 from chatbot.handlers import format_latihan, parameter_latihan
+from chatbot.model import Latihan
 from chatbot.tautan import MASA_BERLAKU_DETIK, buat_token
 from config import CURRYCOACH_API_URL, DATABASE, SECRET_KEY, TELEGRAM_BOT_TOKEN
 from services.osm import cari_lapangan_bertahap
@@ -96,42 +97,58 @@ def daftar_latihan(chat_id: int, argumen: str):
 
 
 def format_pilihan(items: list[dict]) -> str:
-    baris = ["Pilih nomor latihan yang ingin dicatat:"]
-    baris.extend(
-        f"{i}. {item['name']} — {item.get('category') or '-'} / {item.get('level') or '-'}"
-        for i, item in enumerate(items, 1)
-    )
+    baris = ["Pilih nomor latihan, atau ketik kata kunci lain (mis. dribble, free throw, squat):"]
+    baris.extend(f"{i}. {Latihan.dari_dict(item).ringkas()}" for i, item in enumerate(items, 1))
     return "\n".join(baris)
+
+
+def simpan_dan_balas(chat_id: int, user_id: int, latihan: dict, durasi: int, tembakan: int,
+                     lewati_tembakan: bool = False):
+    """Simpan sesi lalu kirim konfirmasi. Jumlah tembakan hanya disebut untuk latihan shooting."""
+    simpan_sesi_latihan(DATABASE, user_id, latihan["id"], durasi, tembakan)
+    objek = Latihan.dari_dict(latihan)
+    rincian = f", {tembakan} tembakan masuk" if objek.butuh_hasil_tembakan() and not lewati_tembakan else ""
+    return kirim(chat_id, f"Tersimpan: {objek.name}, {durasi} menit{rincian}. "
+                          "Ketik /laporan untuk melihat progres atau /dashboard untuk grafiknya.")
 
 
 def mulai_catat(chat_id: int, user_id: int, argumen: str):
     bagian = argumen.split()
-    if len(bagian) >= 3 and bagian[0].isdigit():
+    if len(bagian) >= 2 and bagian[0].isdigit():          # jalan pintas: /catat <id> <menit> [tembakan]
         latihan = ambil_latihan(DATABASE, bagian[0])
         if latihan is None:
             return kirim(chat_id, "Nomor latihan tidak ditemukan. Ketik /latihan untuk melihat daftar.")
         try:
-            durasi, tembakan = int(bagian[1]), int(bagian[2])
+            durasi = int(bagian[1])
+            tembakan = int(bagian[2]) if len(bagian) > 2 else 0
         except ValueError:
-            return kirim(chat_id, "Format: /catat <id> <durasi_menit> <tembakan_masuk>")
-        simpan_sesi_latihan(DATABASE, user_id, latihan["id"], durasi, tembakan)
-        return kirim(chat_id, f"Tersimpan: {latihan['name']}, {durasi} menit, {tembakan} tembakan masuk.")
+            return kirim(chat_id, "Format: /catat <id> <durasi_menit> [tembakan_masuk]")
+        if durasi <= 0 or tembakan < 0:
+            return kirim(chat_id, "Durasi harus positif dan tembakan tidak boleh negatif.")
+        return simpan_dan_balas(chat_id, user_id, latihan, durasi, tembakan)
 
-    items = cari_latihan(DATABASE, limit=5)
+    items = latihan_populer(DATABASE, limit=6) or cari_latihan(DATABASE, limit=6)
     _pending[user_id] = {"langkah": "pilih", "items": items}
-    return kirim(chat_id, format_pilihan(items))
+    return kirim(chat_id, "Latihan apa yang kamu lakukan?\n" + format_pilihan(items))
 
 
 def lanjut_catat(chat_id: int, user_id: int, teks: str) -> bool:
     state = _pending.get(user_id)
     if not state:
         return False
+    teks = teks.strip()
     if state["langkah"] == "pilih":
-        if not teks.isdigit() or not (1 <= int(teks) <= len(state["items"])):
-            return kirim(chat_id, "Kirim nomor dari daftar latihan, atau /latihan untuk melihat ulang.")
-        state["exercise_id"] = state["items"][int(teks) - 1]["id"]
-        state["langkah"] = "durasi"
-        return kirim(chat_id, "Berapa lama latihan berlangsung? (menit)")
+        if teks.isdigit():
+            if not (1 <= int(teks) <= len(state["items"])):
+                return kirim(chat_id, "Nomor tidak ada di daftar. Kirim nomor yang tersedia atau ketik kata kunci.")
+            state["latihan"] = state["items"][int(teks) - 1]
+            state["langkah"] = "durasi"
+            return kirim(chat_id, f"{state['latihan']['name']}. Berapa menit kamu berlatih?")
+        hasil = cari_latihan(DATABASE, kata=teks, limit=5)           # pencarian dengan kata kunci
+        if not hasil:
+            return kirim(chat_id, "Tidak ada latihan dengan kata itu. Coba kata lain, misalnya dribble atau squat.")
+        state["items"] = hasil
+        return kirim(chat_id, format_pilihan(hasil))
     if state["langkah"] == "durasi":
         try:
             durasi = int(teks)
@@ -140,18 +157,21 @@ def lanjut_catat(chat_id: int, user_id: int, teks: str) -> bool:
         except ValueError:
             return kirim(chat_id, "Durasi harus berupa angka positif dalam menit.")
         state["durasi"] = durasi
-        state["langkah"] = "tembakan"
-        return kirim(chat_id, "Berapa tembakan yang masuk? (angka, 0 jika tidak ada)")
+        # Polimorfisme: hanya latihan shooting (LatihanBasket) yang menanyakan tembakan masuk.
+        if Latihan.dari_dict(state["latihan"]).butuh_hasil_tembakan():
+            state["langkah"] = "tembakan"
+            return kirim(chat_id, "Berapa tembakan yang masuk? (angka, atau ketik - untuk lewati)")
+        _pending.pop(user_id, None)
+        return simpan_dan_balas(chat_id, user_id, state["latihan"], durasi, 0)
+    lewati = teks in {"-", "lewati", "skip"}
     try:
-        tembakan = int(teks)
+        tembakan = 0 if lewati else int(teks)
         if tembakan < 0:
             raise ValueError
     except ValueError:
-        return kirim(chat_id, "Jumlah tembakan harus berupa angka.")
-    latihan = ambil_latihan(DATABASE, state["exercise_id"])
-    simpan_sesi_latihan(DATABASE, user_id, state["exercise_id"], state["durasi"], tembakan)
+        return kirim(chat_id, "Jumlah tembakan harus berupa angka, atau ketik - untuk lewati.")
     _pending.pop(user_id, None)
-    return kirim(chat_id, f"Tersimpan: {latihan['name']}, {state['durasi']} menit, {tembakan} tembakan masuk. Ketik /laporan untuk melihat progres.")
+    return simpan_dan_balas(chat_id, user_id, state["latihan"], state["durasi"], tembakan, lewati)
 
 
 def kirim_laporan(chat_id: int, user_id: int):

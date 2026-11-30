@@ -43,6 +43,20 @@ button {
     grid-template-columns: 252px minmax(0, 1fr)
 }
 
+/* Variabel bersama dipakai halaman.css dan admin.css agar warna selalu identik. */
+.workspace {
+    --blue: var(--warriors-blue);
+    --gold: var(--warriors-gold);
+    --biru: var(--warriors-blue);
+    --emas: var(--warriors-gold);
+    --teks: var(--ink);
+    --bg: var(--canvas);
+    --kartu: var(--surface);
+    --garis: var(--line);
+    --hijau: #15803d;
+    --merah: #b91c1c
+}
+
 .sidebar {
     position: sticky;
     top: 0;
@@ -249,10 +263,72 @@ button {
     display: none
 }
 
+.mobile-nav {
+    display: none
+}
+
 .content-area {
     max-width: 1120px;
     margin: 0 auto;
-    padding: 38px clamp(22px, 4vw, 58px) 44px
+    padding: 26px clamp(22px, 4vw, 58px) 44px
+}
+
+/* Pola dashboard bersama: metrik di atas, panel/tabel di bawah. */
+.metric-strip {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 26px clamp(22px, 4vw, 58px) 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px
+}
+
+.metric-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    min-width: 0;
+    box-shadow: 0 8px 24px rgba(25, 54, 103, .05)
+}
+
+.metric-card-label {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 800
+}
+
+.metric-card-value {
+    display: block;
+    font: 700 26px Outfit, sans-serif;
+    letter-spacing: -.6px;
+    color: var(--warriors-blue)
+}
+
+.metric-card-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted)
+}
+
+.table-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin-bottom: 18px
+}
+
+.table-card h2 {
+    margin: 0 0 12px;
+    font: 700 16px Outfit, sans-serif;
+    color: #172a49
 }
 
 .welcome-row {
@@ -710,8 +786,7 @@ input:focus-visible {
     }
 
     .brand-copy,
-    .nav-label,
-    .nav-link:not(.active) {
+    .nav-label {
         display: none
     }
 
@@ -744,6 +819,11 @@ input:focus-visible {
 
     .content-area {
         padding-top: 28px
+    }
+
+    .metric-strip {
+        padding: 22px 22px 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr))
     }
 
     .chat-card {
@@ -781,12 +861,53 @@ input:focus-visible {
         display: none
     }
 
+    .mobile-nav {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding: 9px 12px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        scrollbar-width: none
+    }
+
+    .mobile-nav::-webkit-scrollbar {
+        display: none
+    }
+
+    .mobile-nav a {
+        flex: none;
+        white-space: nowrap;
+        text-decoration: none;
+        color: #52627c;
+        background: #f1f5fb;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 8px 11px;
+        border-radius: 20px
+    }
+
+    .mobile-nav a.active {
+        background: var(--warriors-blue);
+        color: #fff
+    }
+
     .topbar-right {
         gap: 9px
     }
 
     .content-area {
         padding: 22px 12px 18px
+    }
+
+    .metric-strip {
+        padding: 16px 12px 0;
+        grid-template-columns: 1fr;
+        gap: 10px
+    }
+
+    .table-card {
+        padding: 12px
     }
 
     .welcome-row {

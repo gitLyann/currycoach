@@ -1,0 +1,192 @@
+[
+  {
+    "external_id": -1,
+    "name": "Dribble statis kanan dan kiri",
+    "category": "Dribble",
+    "level": "pemula",
+    "equipment": "bola",
+    "muscles": "Tangan, bahu",
+    "description": "Berdiri tegak lutut sedikit ditekuk. Pantulkan bola setinggi pinggang dengan ujung jari selama 1 menit tiap tangan. Kepala tegak, jangan menatap bola.",
+    "source": "curry"
+  },
+  {
+    "external_id": -2,
+    "name": "Crossover dribble",
+    "category": "Dribble",
+    "level": "pemula",
+    "equipment": "bola",
+    "muscles": "Tangan, kaki",
+    "description": "Dribble rendah di satu tangan, lalu pindahkan bola ke tangan lain di depan tubuh dengan pantulan cepat. Ulangi 20 kali sambil menjaga badan tetap rendah.",
+    "source": "curry"
+  },
+  {
+    "external_id": -3,
+    "name": "Dribble sambil berjalan",
+    "category": "Dribble",
+    "level": "pemula",
+    "equipment": "bola",
+    "muscles": "Tangan, kaki",
+    "description": "Dribble sambil berjalan sepanjang lapangan dengan tangan kanan, kembali dengan tangan kiri. Naikkan kecepatan setelah bola terkontrol.",
+    "source": "curry"
+  },
+  {
+    "external_id": -4,
+    "name": "Dribble dua bola",
+    "category": "Dribble",
+    "level": "menengah",
+    "equipment": "bola, bola kedua",
+    "muscles": "Tangan, koordinasi",
+    "description": "Pantulkan dua bola sekaligus, lalu bergantian. Mulai di tempat, lanjutkan sambil berjalan. Latihan koordinasi tangan kanan dan kiri.",
+    "source": "curry"
+  },
+  {
+    "external_id": -5,
+    "name": "Form shooting dekat ring",
+    "category": "Shooting",
+    "level": "pemula",
+    "equipment": "bola, ring",
+    "muscles": "Bahu, tangan",
+    "description": "Berdiri dekat ring. Terapkan BEEF: kaki selebar bahu (Balance), tatap ring (Eyes), siku di bawah bola (Elbow), pergelangan lemas ke bawah setelah lepas (Follow-through). Lakukan 20 tembakan.",
+    "source": "curry"
+  },
+  {
+    "external_id": -6,
+    "name": "Free throw 20 kali",
+    "category": "Shooting",
+    "level": "pemula",
+    "equipment": "bola, ring",
+    "muscles": "Bahu, tangan",
+    "description": "Berdiri di garis lemparan bebas. Ambil napas, tembak dengan ritme yang sama setiap kali. Lakukan 20 tembakan dan hitung berapa yang masuk.",
+    "source": "curry"
+  },
+  {
+    "external_id": -7,
+    "name": "Spot shooting lima titik",
+    "category": "Shooting",
+    "level": "menengah",
+    "equipment": "bola, ring",
+    "muscles": "Kaki, bahu",
+    "description": "Tembak dari lima titik di sekitar ring dan ambil 5 tembakan di tiap titik. Catat berapa yang masuk untuk memantau kemajuan.",
+    "source": "curry"
+  },
+  {
+    "external_id": -8,
+    "name": "Catch and shoot dari sayap",
+    "category": "Shooting",
+    "level": "menengah",
+    "equipment": "bola, ring, rekan",
+    "muscles": "Kaki, bahu",
+    "description": "Dengan bantuan rekan, terima umpan di sayap lalu langsung menembak. Fokus pada kaki yang siap sebelum bola tiba.",
+    "source": "curry"
+  },
+  {
+    "external_id": -9,
+    "name": "Chest pass ke dinding",
+    "category": "Passing",
+    "level": "pemula",
+    "equipment": "bola, dinding",
+    "muscles": "Dada, tangan",
+    "description": "Berdiri 2 meter dari dinding. Umpan dari depan dada dengan dua tangan, tangkap pantulannya. Lakukan 30 kali.",
+    "source": "curry"
+  },
+  {
+    "external_id": -10,
+    "name": "Bounce pass berpasangan",
+    "category": "Passing",
+    "level": "pemula",
+    "equipment": "bola, rekan",
+    "muscles": "Dada, tangan",
+    "description": "Berhadapan dengan rekan. Umpan dengan satu pantulan di tengah, tangkap dengan dua tangan, lakukan 3 set 15 kali.",
+    "source": "curry"
+  },
+  {
+    "external_id": -11,
+    "name": "Layup dua langkah",
+    "category": "Finishing",
+    "level": "pemula",
+    "equipment": "bola, ring",
+    "muscles": "Kaki, tangan",
+    "description": "Dari sisi kanan, ambil bola dan langkah kanan-kiri, lompat dengan kaki kiri, lepas bola ke papan. Ulangi 10 kali, lalu dari sisi kiri.",
+    "source": "curry"
+  },
+  {
+    "external_id": -12,
+    "name": "Layup tangan lemah",
+    "category": "Finishing",
+    "level": "menengah",
+    "equipment": "bola, ring",
+    "muscles": "Kaki, tangan",
+    "description": "Latih layup dari sisi yang tidak biasa dengan tangan yang kurang dominan. Mulai pelan, tambah kecepatan setelah gerakan benar.",
+    "source": "curry"
+  },
+  {
+    "external_id": -13,
+    "name": "Defensive slide",
+    "category": "Defense",
+    "level": "pemula",
+    "equipment": "tanpa alat",
+    "muscles": "Kaki, paha",
+    "description": "Posisi rendah, kaki lebih lebar dari bahu. Geser menyamping tanpa menyilangkan kaki sejauh lebar lapangan. Lakukan 4 set.",
+    "source": "curry"
+  },
+  {
+    "external_id": -14,
+    "name": "Closeout drill",
+    "category": "Defense",
+    "level": "menengah",
+    "equipment": "bola, rekan",
+    "muscles": "Kaki",
+    "description": "Dari bawah ring, lari mendekati penembak lalu kecilkan langkah dan angkat tangan. Latihan menekan penembak tanpa melompat berlebihan.",
+    "source": "curry"
+  },
+  {
+    "external_id": -15,
+    "name": "Lompat tali",
+    "category": "Kebugaran",
+    "level": "pemula",
+    "equipment": "tali",
+    "muscles": "Betis, stamina",
+    "description": "Lompat tali 3 set masing-masing 1 menit, istirahat 30 detik. Latih stamina dan koordinasi.",
+    "source": "curry"
+  },
+  {
+    "external_id": -16,
+    "name": "Plank",
+    "category": "Kebugaran",
+    "level": "pemula",
+    "equipment": "tanpa alat",
+    "muscles": "Perut, punggung",
+    "description": "Tahan posisi plank dengan siku di bawah bahu selama 30 detik. Ulangi 3 set. Jaga punggung tetap lurus.",
+    "source": "curry"
+  },
+  {
+    "external_id": -17,
+    "name": "Squat berat badan",
+    "category": "Kebugaran",
+    "level": "pemula",
+    "equipment": "tanpa alat",
+    "muscles": "Paha, bokong",
+    "description": "Berdiri kaki selebar bahu, turunkan pinggul seperti duduk, lutut searah jari kaki. 3 set 12 kali.",
+    "source": "curry"
+  },
+  {
+    "external_id": -18,
+    "name": "Game 3v3 setengah lapangan",
+    "category": "Permainan",
+    "level": "menengah",
+    "equipment": "bola, ring, rekan",
+    "muscles": "Seluruh tubuh",
+    "description": "Main 3 lawan 3 satu ring sampai 11 angka. Terapkan dribble, umpan, dan tembakan yang sudah dilatih.",
+    "source": "curry"
+  },
+  {
+    "external_id": -19,
+    "name": "Permainan HORSE",
+    "category": "Permainan",
+    "level": "pemula",
+    "equipment": "bola, ring",
+    "muscles": "Bahu, tangan",
+    "description": "Dua pemain bergantian menembak dari titik pilihan. Yang gagal meniru tembakan lawan mendapat satu huruf H-O-R-S-E.",
+    "source": "curry"
+  }
+]

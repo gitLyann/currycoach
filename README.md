@@ -32,6 +32,9 @@ Chatbot web tetap dipakai, dengan fitur scripting yang sudah dihubungkan ke apli
 - **TF-IDF:** `chatbot/tfidf.py` memakai korpus hasil scraping untuk menjawab pertanyaan di luar intent.
 - **Telegram Bot:** `/start`, `/tanya`, `/latihan`, `/catat`, `/laporan`, `/dashboard`, `/lapangan`, `/session`, `/user`, dan `/riwayat`, termasuk pengingat harian. Setiap Telegram ID punya sesi tersimpan, dan semua pesan bot dicatat di SQLite.
 - **Analitik:** `analytics/` merangkum latihan mingguan dengan pandas dan memberi rekomendasi berbasis aturan.
+- **Model objek (OOP):** `chatbot/model.py` berisi kelas `Latihan` dan `LatihanBasket` (pewarisan, polimorfisme, property), dan `chatbot/galat.py` berisi exception buatan sendiri.
+- **Latihan basket:** `data/latihan_basket.json` memuat 19 latihan basket (dribble, shooting, passing, finishing, defense, kebugaran, permainan) yang diimpor bersama katalog wger.
+- **Alur `/catat` yang lebih sederhana:** pilih latihan dari 7 jenis atau cari dengan kata kunci, isi durasi, dan jumlah tembakan masuk hanya ditanyakan untuk latihan shooting (boleh dilewati dengan `-`). Jalan pintas: `/catat <id> <menit> [tembakan]`.
 - **Skrip otomatis:** `scripts/update_data.py` (scraping, impor wger, dan impor referensi dalam satu perintah) dan `scripts/rekap_harian.py` (rekap latihan harian seluruh pengguna ke CSV).
 - **Deployment:** `render.yaml` hanya persiapan. Deployment publik sengaja ditunda dan belum diuji.
 
@@ -78,7 +81,9 @@ currycoach/
 │   ├── __init__.py
 │   ├── database.py
 │   ├── engine.py
+│   ├── galat.py
 │   ├── handlers.py
+│   ├── model.py
 │   ├── tautan.py
 │   └── tfidf.py
 │

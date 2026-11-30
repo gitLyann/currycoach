@@ -18,10 +18,13 @@ import logging
 import sys
 from pathlib import Path
 
+import requests
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:               # agar bisa dijalankan dari folder mana pun
     sys.path.insert(0, str(ROOT))
 
+from chatbot.galat import CurryCoachError, SumberDataError       # noqa: E402
 from config import DATABASE, REFERENCE_DIR                      # noqa: E402
 from scripts.import_data import SNAPSHOT, jalankan_impor        # noqa: E402
 from scripts.scrape_reference import scrape                     # noqa: E402
@@ -33,7 +36,7 @@ def jalankan(urls: list[str], delay: float, limit: int, offline: bool,
              database: str, dry_run: bool = False) -> dict:
     """Jalankan seluruh tahap dan kembalikan ringkasan (dipakai juga oleh tes)."""
     ringkasan = {"scraping_berhasil": 0, "scraping_gagal": [], "impor": None,
-                 "dry_run": dry_run}
+                 "impor_gagal": None, "dry_run": dry_run}
     rencana = [f"scraping: {url}" for url in urls]
     rencana.append(f"impor ke database: {database}")
     rencana.append("latihan: snapshot lokal" if offline else f"latihan: API wger (limit {limit})")
@@ -48,13 +51,19 @@ def jalankan(urls: list[str], delay: float, limit: int, offline: bool,
         for url in urls:
             try:
                 hasil = scrape(url, delay)
-                ringkasan["scraping_berhasil"] += 1
-                log.info("Scraping berhasil: %s", hasil.get("title", url))
-            except Exception as exc:                        # satu URL gagal tidak menghentikan yang lain
+            except (CurryCoachError, ValueError, OSError, requests.RequestException) as exc:
+                # satu URL gagal tidak menghentikan URL lain
                 ringkasan["scraping_gagal"].append({"url": url, "alasan": str(exc)})
                 log.error("Scraping gagal (%s): %s", url, exc)
+            else:                                           # hanya berjalan jika try tanpa galat
+                ringkasan["scraping_berhasil"] += 1
+                log.info("Scraping berhasil: %s", hasil.get("title", url))
 
-    ringkasan["impor"] = jalankan_impor(database, REFERENCE_DIR, SNAPSHOT, limit, offline)
+    try:
+        ringkasan["impor"] = jalankan_impor(database, REFERENCE_DIR, SNAPSHOT, limit, offline)
+    except SumberDataError as exc:
+        ringkasan["impor_gagal"] = str(exc)
+        log.error("Impor gagal: %s", exc)
     return ringkasan
 
 
@@ -71,7 +80,7 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     hasil = jalankan(args.url, args.delay, args.limit, args.offline, args.database, args.dry_run)
     print(json.dumps(hasil, ensure_ascii=False, indent=2))
-    return 1 if hasil["scraping_gagal"] else 0
+    return 1 if hasil["scraping_gagal"] or hasil["impor_gagal"] else 0
 
 
 if __name__ == "__main__":

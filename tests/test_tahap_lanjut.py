@@ -10,8 +10,12 @@ from analytics.laporan import deret_harian, menit_per_kategori, ringkasan_minggu
 from analytics.rekap import rekap_harian
 from app import create_app
 from chatbot.database import (
-    ambil_latihan, init_db, simpan_latihan, simpan_sesi_latihan,
+    ambil_latihan, ambil_sesi_latihan, cari_latihan, init_db, latihan_populer,
+    simpan_latihan, simpan_sesi_latihan,
 )
+from chatbot.galat import CurryCoachError, DataTidakValidError, SumberDataError
+from chatbot.model import Latihan, LatihanBasket
+from scripts import import_data
 from chatbot.tautan import baca_token, buat_token
 from scripts import update_data
 from scripts.rekap_harian import simpan_rekap
@@ -300,3 +304,185 @@ def test_format_lapangan_menampilkan_jarak_dan_radius():
         [{"name": "GOR A", "map_url": "https://osm.org/n/1", "address": "", "jarak_km": 1.2}], 10000)
     assert "1.2 km" in teks and "10 km" in teks
     assert "Belum ada lapangan" in telegram_bot.format_lapangan([], 15000)
+
+
+# ---------------------------------------------------------------- OOP: model Latihan
+def test_latihan_umum_dan_basket_memakai_pewarisan():
+    umum = Latihan("Squat", "Legs", "pemula")
+    basket = LatihanBasket("Free throw", "Shooting", "pemula")
+    assert isinstance(basket, Latihan) and not isinstance(umum, LatihanBasket)
+    assert issubclass(LatihanBasket, Latihan)
+    assert basket.keterampilan == "shooting"
+
+
+def test_polimorfisme_butuh_hasil_tembakan_dan_ringkas():
+    assert Latihan("Squat", "Legs").butuh_hasil_tembakan() is False
+    assert LatihanBasket("Layup", "Finishing").butuh_hasil_tembakan() is False
+    assert LatihanBasket("Free throw", "Shooting").butuh_hasil_tembakan() is True
+    assert str(Latihan("Squat", "Legs")) == "Squat (Legs, pemula)"
+    assert str(LatihanBasket("Free throw", "Shooting")).startswith("🏀 Free throw")
+
+
+def test_dari_dict_memilih_kelas_sesuai_kategori():
+    assert type(Latihan.dari_dict({"name": "A", "category": "Dribble"})) is LatihanBasket
+    assert type(Latihan.dari_dict({"name": "A", "category": "Legs"})) is Latihan
+
+
+def test_enkapsulasi_deskripsi_lewat_property():
+    objek = Latihan("Squat", "Legs", description="  Latihan kaki  ")
+    assert objek.deskripsi == "Latihan kaki"
+    objek.deskripsi = "Baru"
+    assert objek.deskripsi == "Baru"
+    assert not hasattr(objek, "__deskripsi")           # atribut privat tidak bisa diakses langsung
+    with pytest.raises(DataTidakValidError):
+        objek.deskripsi = "x" * 1001
+
+
+def test_variabel_kelas_penghitung_bertambah():
+    sebelum = Latihan.jumlah_dibuat
+    Latihan("A", "B")
+    LatihanBasket("C", "Dribble")
+    assert Latihan.jumlah_dibuat == sebelum + 2
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"name": "", "category": "Legs"}, {"name": "A", "category": ""},
+    {"name": "A", "category": "B", "level": "dewa"}, {"name": 5, "category": "B"},
+])
+def test_latihan_tidak_valid_melempar_exception_buatan(kwargs):
+    with pytest.raises(DataTidakValidError) as info:
+        Latihan(**kwargs)
+    assert info.value.detail
+    assert isinstance(info.value, CurryCoachError)     # hierarki exception
+
+
+# ---------------------------------------------------------------- data basket dan generator
+def test_data_basket_bisa_dipakai_dan_dicari(tmp_path):
+    db = str(tmp_path / "b.sqlite3")
+    init_db(db)
+    import_data.jalankan_impor(db, offline=True)
+    assert len(latihan_populer(db, 10)) == 7                    # tujuh kategori basket
+    hasil = cari_latihan(db, kata="free throw")
+    assert hasil and hasil[0]["name"].startswith("Free throw")
+    assert cari_latihan(db, limit=3)[0]["category"].lower() in LatihanBasket.KATEGORI_BASKET
+
+
+def test_iter_wger_adalah_generator_dan_berhenti_di_limit(monkeypatch):
+    halaman = [
+        {"results": [{"id": i, "name": f"L{i}"} for i in range(1, 4)], "next": "https://x/halaman2"},
+        {"results": [{"id": i, "name": f"L{i}"} for i in range(4, 7)], "next": None},
+    ]
+    panggilan = []
+
+    class Balasan:
+        def __init__(self, data): self.data = data
+        def raise_for_status(self): pass
+        def json(self): return self.data
+
+    def palsu(url, params=None, **kw):
+        panggilan.append(url)
+        return Balasan(halaman[len(panggilan) - 1])
+
+    monkeypatch.setattr(import_data.requests, "get", palsu)
+    monkeypatch.setattr(import_data, "normalisasi_latihan", lambda item: item)
+    generator = import_data.iter_wger(limit=5)
+    assert iter(generator) is generator                          # objek generator
+    assert len(panggilan) == 0                                   # malas: belum memanggil API
+    assert [item["id"] for item in generator] == [1, 2, 3, 4, 5]
+    assert len(panggilan) == 2
+
+
+# ---------------------------------------------------------------- alur /catat baru
+@pytest.fixture
+def bot_basket(tmp_path, monkeypatch):
+    db = str(tmp_path / "bot2.sqlite3")
+    init_db(db)
+    import_data.jalankan_impor(db, offline=True)
+    monkeypatch.setattr(telegram_bot, "DATABASE", db)
+    pesan = []
+    monkeypatch.setattr(telegram_bot, "kirim", lambda chat_id, text, **kw: pesan.append(text))
+    telegram_bot._pending.clear()
+    telegram_bot._konteks.clear()
+    return pesan, db
+
+
+def kirim_bot(teks, uid=31):
+    telegram_bot.proses_update({"message": {"chat": {"id": uid}, "from": {"id": uid}, "text": teks}})
+
+
+def test_catat_menampilkan_enam_jenis_latihan_basket(bot_basket):
+    pesan, _ = bot_basket
+    kirim_bot("/catat")
+    assert "Dribble" in pesan[-1] and "Shooting" in pesan[-1] and "Kebugaran" in pesan[-1]
+
+
+def test_catat_shooting_menanyakan_tembakan_dan_bisa_dilewati(bot_basket):
+    pesan, db = bot_basket
+    for teks in ["/catat", "free throw", "1", "20", "-"]:
+        kirim_bot(teks)
+    assert any("tembakan yang masuk" in t for t in pesan)
+    assert "tembakan masuk" not in pesan[-1] and "Tersimpan" in pesan[-1]
+    assert len(ambil_sesi_latihan(db, 31)) == 1
+
+
+def test_catat_shooting_dengan_angka_tembakan(bot_basket):
+    pesan, db = bot_basket
+    for teks in ["/catat", "free throw", "1", "20", "14"]:
+        kirim_bot(teks)
+    assert "14 tembakan masuk" in pesan[-1]
+    assert ambil_sesi_latihan(db, 31)[0]["shots_made"] == 14
+
+
+def test_catat_dribble_tidak_menanyakan_tembakan(bot_basket):
+    pesan, db = bot_basket
+    for teks in ["/catat", "1", "30"]:               # nomor 1 = Dribble
+        kirim_bot(teks)
+    assert "Tersimpan" in pesan[-1]
+    assert not any("tembakan yang masuk" in t for t in pesan)
+
+
+def test_catat_kata_kunci_tidak_ditemukan_dan_input_salah(bot_basket):
+    pesan, _ = bot_basket
+    kirim_bot("/catat")
+    kirim_bot("zzzxxx")
+    assert "Tidak ada latihan" in pesan[-1]
+    kirim_bot("99")
+    assert "Nomor tidak ada" in pesan[-1]
+    kirim_bot("1")
+    kirim_bot("abc")
+    assert "angka positif" in pesan[-1]
+
+
+def test_catat_jalan_pintas_dengan_dua_atau_tiga_argumen(bot_basket):
+    pesan, db = bot_basket
+    kirim_bot("/catat 1 25")
+    assert "Tersimpan" in pesan[-1]
+    kirim_bot("/catat 1 -5")
+    assert "positif" in pesan[-1]
+    kirim_bot("/catat 99999 25")
+    assert "tidak ditemukan" in pesan[-1]
+    assert len(ambil_sesi_latihan(db, 31)) == 1
+
+
+def test_iter_wger_membungkus_galat_jaringan_dengan_exception_buatan(monkeypatch):
+    def gagal(*a, **k):
+        raise import_data.requests.ConnectionError("tidak ada koneksi")
+    monkeypatch.setattr(import_data.requests, "get", gagal)
+    with pytest.raises(SumberDataError) as info:
+        list(import_data.iter_wger(limit=3))
+    assert isinstance(info.value.__cause__, import_data.requests.ConnectionError)   # raise ... from
+
+
+def test_update_data_impor_gagal_dicatat_bukan_crash(monkeypatch, tmp_path):
+    def gagal(*a, **k):
+        raise SumberDataError("API mati")
+    monkeypatch.setattr(update_data, "jalankan_impor", gagal)
+    hasil = update_data.jalankan([], 0, 10, False, str(tmp_path / "x.db"))
+    assert hasil["impor_gagal"] == "API mati" and hasil["impor"] is None
+
+
+def test_update_data_scraping_berhasil_dihitung_lewat_blok_else(monkeypatch, tmp_path):
+    monkeypatch.setattr(update_data, "scrape", lambda url, delay: {"title": "Judul"})
+    monkeypatch.setattr(update_data, "jalankan_impor", lambda *a, **k: {"ok": True})
+    hasil = update_data.jalankan(["a", "b"], 0, 10, False, str(tmp_path / "x.db"))
+    assert hasil["scraping_berhasil"] == 2 and hasil["scraping_gagal"] == []

@@ -105,7 +105,10 @@ Catatan ini diperbarui pada 26 November 2026. Deployment publik sengaja ditunda,
 - Halaman `/admin/kelola`: CRUD latihan (validasi, hapus ditolak 409 jika sudah dipakai sesi) dan pola tambahan chatbot dari pertanyaan yang belum dikenali (tabel `pola_tambahan`, berlaku langsung tanpa restart).
 - OpenStreetMap: hasil sekarang diurutkan dari yang terdekat (jarak haversine) dan radius diperbesar bertahap 5, 10, 15 km.
 - `scripts/update_data.py` (scraping, impor referensi, dan impor wger dalam satu perintah; ada `--dry-run` dan `--offline`) dan `scripts/rekap_harian.py` (rekap harian ke CSV).
-- Pengujian: 248 kasus lolos (`tests/test_tahap_lanjut.py` menambah 46 kasus). Evaluasi intent tetap 37/37.
+- OOP dan exception buatan: `chatbot/model.py` (`Latihan`, `LatihanBasket`) dipakai validasi admin dan alur `/catat`; `chatbot/galat.py` berisi hierarki exception; `iter_wger` di `scripts/import_data.py` kini berupa generator.
+- Data `data/latihan_basket.json`: 19 latihan basket buatan CurryCoach (periksa isinya sebelum dipakai sebagai referensi resmi).
+- Alur `/catat` disederhanakan: jumlah tembakan hanya ditanya untuk latihan shooting dan boleh dilewati.
+- Pengujian: 268 kasus lolos (`tests/test_tahap_lanjut.py` menambah 66 kasus). Evaluasi intent tetap 37/37.
 
 ## 3. Yang belum dikerjakan
 

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1D428A">
+  <title>{% block title %}{{ tema.bot_name }} — Teman Belajar Basket{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body data-tema="{{ tema.id }}">
+  <div class="workspace" style="--warriors-blue: {{ tema.color }}">
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="/" aria-label="CurryCoach beranda">
+        <span class="brand-mark">🏀</span>
+        <span class="brand-copy"><strong>CurryCoach</strong><small>PLAY SMARTER</small></span>
+      </a>
+      <div class="nav-label">MENU UTAMA</div>
+      <a class="nav-link{% if request.path == '/' or request.path.startswith('/chat') %} active{% endif %}" href="/" title="Ruang belajar"><span class="nav-icon">▤</span> Ruang belajar</a>
+      <a class="nav-link{% if request.path == '/katalog' %} active{% endif %}" href="/katalog" title="Katalog latihan"><span class="nav-icon">☰</span> Katalog latihan</a>
+      <a class="nav-link{% if request.path == '/progres' %} active{% endif %}" href="/progres" title="Latihan saya"><span class="nav-icon">◷</span> Latihan saya</a>
+      <a class="nav-link{% if request.path == '/admin' %} active{% endif %}" href="/admin" title="Dashboard admin"><span class="nav-icon">▥</span> Dashboard admin</a>
+      <a class="nav-link{% if request.path == '/admin/kelola' %} active{% endif %}" href="/admin/kelola" title="Kelola data"><span class="nav-icon">✎</span> Kelola data</a>
+      <div class="sidebar-spacer"></div>
+      <section class="sidebar-tip">
+        <span class="tip-ball">🏆</span>
+        <strong>Keep practicing!</strong>
+        <p>Latihan kecil hari ini, permainan lebih baik esok hari.</p>
+      </section>
+      <div class="sidebar-footer"><span class="online-dot"></span> CurryCoach siap membantu</div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="mobile-brand"><span>🏀</span><strong>CurryCoach</strong></div>
+        <div class="breadcrumb">{% block breadcrumb %}Ruang belajar <span>/</span> <strong>Asisten basket</strong>{% endblock %}</div>
+        <div class="topbar-right">
+          {% block topbar_right %}<span class="status-pill"><i></i> Online</span><span class="avatar-user">Y</span>{% endblock %}
+        </div>
+      </header>
+
+      <nav class="mobile-nav" aria-label="Navigasi seluler">
+        <a class="{% if request.path == '/' or request.path.startswith('/chat') %}active{% endif %}" href="/">Ruang belajar</a>
+        <a class="{% if request.path == '/katalog' %}active{% endif %}" href="/katalog">Katalog latihan</a>
+        <a class="{% if request.path == '/progres' %}active{% endif %}" href="/progres">Latihan saya</a>
+        <a class="{% if request.path == '/admin' %}active{% endif %}" href="/admin">Dashboard admin</a>
+        <a class="{% if request.path == '/admin/kelola' %}active{% endif %}" href="/admin/kelola">Kelola data</a>
+      </nav>
+
+      {% block summary %}{% endblock %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

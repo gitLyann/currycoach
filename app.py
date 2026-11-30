@@ -19,6 +19,8 @@ from chatbot.engine import (
     muat_tema, normalisasi, tokenisasi,
 )
 from chatbot.handlers import jawaban_latihan
+from chatbot.galat import DataTidakValidError
+from chatbot.model import Latihan
 from chatbot.tautan import baca_token
 from chatbot.tfidf import muat_mesin_dari_database
 from analytics.laporan import (
@@ -33,33 +35,21 @@ KUNCI_WAJIB = ["id", "name", "bot_name", "avatar", "color", "description",
                "greeting", "suggestions", "fallback", "intents"]
 
 
-LEVEL_LATIHAN = ("pemula", "menengah", "lanjutan")
-BATAS_TEKS = {"name": 100, "category": 50, "equipment": 50, "muscles": 100,
-              "description": 1000}
-
-
 def validasi_latihan(data) -> tuple[dict | None, list[str]]:
-    """Periksa dan rapikan isian latihan dari admin. Mengembalikan (data, daftar_error)."""
+    """Periksa isian latihan dari admin dengan membuat objek Latihan.
+
+    Aturan validasi ada di chatbot/model.py. Jika tidak valid, model melempar
+    DataTidakValidError yang rinciannya kita teruskan sebagai daftar pesan.
+    """
     if not isinstance(data, dict):
         return None, ["Body harus berupa JSON object."]
-    bersih, error = {}, []
-    for kolom, batas in BATAS_TEKS.items():
-        nilai = data.get(kolom, "")
-        if not isinstance(nilai, str):
-            error.append(f"{kolom} harus berupa teks.")
-            continue
-        nilai = nilai.strip()
-        if len(nilai) > batas:
-            error.append(f"{kolom} maksimal {batas} karakter.")
-        bersih[kolom] = nilai
-    for kolom in ("name", "category"):
-        if not bersih.get(kolom):
-            error.append(f"{kolom} wajib diisi.")
-    level = str(data.get("level", "")).strip().lower()
-    if level not in LEVEL_LATIHAN:
-        error.append("level harus salah satu dari: " + ", ".join(LEVEL_LATIHAN) + ".")
-    bersih["level"] = level
-    return (None, error) if error else (bersih, [])
+    try:
+        latihan = Latihan(name=data.get("name", ""), category=data.get("category", ""),
+                          level=data.get("level", ""), equipment=data.get("equipment", ""),
+                          muscles=data.get("muscles", ""), description=data.get("description", ""))
+    except DataTidakValidError as exc:
+        return None, exc.detail
+    return latihan.ke_dict(), []
 
 
 def validasi_tema(tema: dict) -> list:

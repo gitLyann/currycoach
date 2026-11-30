@@ -1,127 +1,5 @@
-:root {
-    --blue: #1D428A;
-    --gold: #FFC72C;
-    --ink: #1b2b47;
-    --muted: #7b879b;
-    --line: #e8edf4;
-    --canvas: #f4f7fc;
-    --green: #20a36a
-}
-
-* {
-    box-sizing: border-box
-}
-
-body {
-    margin: 0;
-    background: var(--canvas);
-    color: var(--ink);
-    font-family: "DM Sans", system-ui, sans-serif
-}
-
-.admin-shell {
-    min-height: 100vh;
-    display: grid;
-    grid-template-columns: 245px minmax(0, 1fr)
-}
-
-.admin-sidebar {
-    height: 100vh;
-    position: sticky;
-    top: 0;
-    background: linear-gradient(160deg, #173b7b, #102b5c);
-    padding: 27px 17px;
-    color: white;
-    display: flex;
-    flex-direction: column
-}
-
-.admin-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: white;
-    text-decoration: none;
-    font: 700 18px Outfit, sans-serif;
-    padding: 0 8px 45px
-}
-
-.admin-brand span {
-    width: 39px;
-    height: 39px;
-    border-radius: 12px;
-    background: var(--gold);
-    display: grid;
-    place-items: center;
-    font-size: 23px
-}
-
-.side-label {
-    font-size: 9px;
-    letter-spacing: 1.6px;
-    color: #9fb3d7;
-    font-weight: 800;
-    padding: 0 10px
-}
-
-.side-link {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    text-decoration: none;
-    color: #d9e4f7;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 13px 12px;
-    border-radius: 10px;
-    margin-bottom: 5px
-}
-
-.side-link.active,
-.side-link:hover {
-    background: #ffffff19;
-    color: white;
-    box-shadow: inset 3px 0 var(--gold)
-}
-
-.side-bottom {
-    margin-top: auto;
-    border-top: 1px solid #ffffff22;
-    padding: 17px 8px 0;
-    font-size: 10px;
-    color: #c1d0e8
-}
-
-.live-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #4ad59b;
-    margin-right: 7px
-}
-
-.admin-main {
-    min-width: 0
-}
-
-.admin-topbar {
-    height: 70px;
-    background: #ffffffdc;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 clamp(20px, 4vw, 55px)
-}
-
-.admin-topbar div {
-    font-size: 12px
-}
-
-.crumb {
-    color: #9aa5b6
-}
+/* Gaya konten dashboard admin. Shell/navigasi memakai base.html + style.css
+   supaya identik dengan halaman lain. Variabel warna diwariskan dari .workspace. */
 
 .back-link {
     font-size: 11px;
@@ -510,69 +388,14 @@ td:last-child {
     margin: 12px 2px
 }
 
-.admin-shell button:focus-visible,
-.admin-shell input:focus-visible,
-.admin-shell a:focus-visible {
+.workspace button:focus-visible,
+.workspace input:focus-visible,
+.workspace a:focus-visible {
     outline: 3px solid #e7b82e;
     outline-offset: 3px
 }
 
-@media(max-width:950px) {
-    .admin-shell {
-        grid-template-columns: 76px minmax(0, 1fr)
-    }
-
-    .admin-sidebar {
-        align-items: center;
-        padding: 22px 8px
-    }
-
-    .admin-brand {
-        padding: 0 0 40px
-    }
-
-    .admin-brand b,
-    .side-label,
-    .side-link span {
-        display: none
-    }
-
-    .side-link {
-        width: 47px;
-        height: 47px;
-        justify-content: center;
-        padding: 0;
-        font-size: 18px
-    }
-
-    .side-bottom {
-        font-size: 0;
-        padding: 15px 0 0
-    }
-
-    .side-bottom .live-dot {
-        margin: 0
-    }
-
-    .metric-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr))
-    }
-}
-
 @media(max-width:650px) {
-    .admin-sidebar {
-        display: none
-    }
-
-    .admin-shell {
-        display: block
-    }
-
-    .admin-topbar {
-        height: 58px;
-        padding: 0 15px
-    }
-
     .dashboard-content {
         padding: 23px 13px
     }
