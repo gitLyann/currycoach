@@ -320,13 +320,13 @@ button {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 16px 18px;
+    padding: 20px 22px 22px;
     overflow-x: auto;
-    margin-bottom: 18px
+    margin-bottom: 24px
 }
 
 .table-card h2 {
-    margin: 0 0 12px;
+    margin: 0 0 16px;
     font: 700 16px Outfit, sans-serif;
     color: #172a49
 }

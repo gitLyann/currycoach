@@ -21,7 +21,8 @@ button.sekunder { background: #fff; color: var(--biru); border: 1px solid var(--
 button.bahaya { background: var(--merah); }
 button:disabled { background: #9ca3af; cursor: not-allowed; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px; }
+.ringkasan-latihan { margin-top: 22px; }
 .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 12px; padding: 14px 16px; min-width: 0; }
 .kartu h3 { margin: 0 0 6px; font-size: 1.02rem; }
 .kartu p { margin: 6px 0 0; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
@@ -45,6 +46,14 @@ table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--garis); vertical-align: top; }
 th { color: var(--biru); }
 
+/* Tabel ringkas katalog: nama latihan diberi ruang lebih lega. */
+.tabel-ringkas { table-layout: fixed; min-width: 640px; }
+.tabel-ringkas th, .tabel-ringkas td { padding: 11px 12px; }
+.tabel-ringkas th:first-child, .tabel-ringkas td:first-child { width: 46%; font-weight: 600; overflow-wrap: anywhere; }
+.tabel-ringkas th:nth-child(2), .tabel-ringkas td:nth-child(2) { width: 16%; }
+.tabel-ringkas th:nth-child(3), .tabel-ringkas td:nth-child(3) { width: 19%; }
+.tabel-ringkas th:nth-child(4), .tabel-ringkas td:nth-child(4) { width: 19%; }
+
 /* Kelola data (admin) */
 .form-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .form-grid .lebar { flex: 1 1 100%; }
@@ -57,6 +66,8 @@ th { color: var(--biru); }
 @media (max-width: 700px) {
   .dua { grid-template-columns: 1fr; }
   .batang { grid-template-columns: 90px 1fr 46px; }
+  .tabel-ringkas { min-width: 0; }
+  .tabel-ringkas th, .tabel-ringkas td { padding: 8px; }
   /* tabel menjadi daftar kartu agar tidak perlu digeser */
   table.responsif, table.responsif tbody, table.responsif tr, table.responsif td { display: block; width: 100%; }
   table.responsif thead { position: absolute; left: -9999px; }
