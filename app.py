@@ -11,8 +11,8 @@ from dotenv import load_dotenv
 from chatbot.database import (
     ambil_pola_tambahan, ambil_riwayat, ambil_sesi_latihan, cari_latihan,
     daftar_latihan_admin, hapus_latihan, hapus_pola_tambahan, hapus_riwayat,
-    init_db, simpan_pesan, simpan_pola_tambahan, statistik, tambah_latihan,
-    ubah_latihan,
+    hitung_latihan, init_db, simpan_pesan, simpan_pola_tambahan, statistik,
+    tambah_latihan, ubah_latihan,
 )
 from chatbot.engine import (
     DEFAULT_THRESHOLD, cari_intent as _cari_intent, cari_intent_detail,
@@ -314,16 +314,21 @@ def create_app(test_config: dict | None = None) -> Flask:
     def api_latihan():
         try:
             limit = min(max(int(request.args.get("limit", 5)), 1), 20)
+            offset = max(int(request.args.get("offset", 0)), 0)
         except ValueError:
-            return jsonify(error="Parameter limit harus berupa angka."), 400
-        items = cari_latihan(
-            app.config["DATABASE"],
+            return jsonify(error="limit dan offset harus berupa angka."), 400
+        filter_s = dict(
             level=request.args.get("level"),
             alat=request.args.get("alat"),
             otot=request.args.get("otot"),
-            limit=limit,
         )
-        return jsonify(count=len(items), latihan=items)
+        items = cari_latihan(app.config["DATABASE"], limit=limit, offset=offset, **filter_s)
+        return jsonify(
+            count=hitung_latihan(app.config["DATABASE"], **filter_s),
+            latihan=items,
+            limit=limit,
+            offset=offset,
+        )
 
     @app.get("/api/laporan/<int:telegram_id>")
     def api_laporan(telegram_id):
@@ -455,19 +460,21 @@ def create_app(test_config: dict | None = None) -> Flask:
         kalimat = str(data.get("kalimat", "")).strip() if isinstance(data, dict) else ""
         if not kalimat:
             return jsonify(error="Kalimat wajib diisi."), 400
-        terbaik, kandidat = cari_intent_detail(
-            kalimat, intents_aktif(), float(app.config["THRESHOLD"])
+        hasil = proses_pesan(
+            kalimat,
+            explain=True,
+            simpan_riwayat=False,
+            sid_override=str(uuid.uuid4()),
         )
-        if terbaik is None:
-            return jsonify(
-                cocok=False,
-                intent=None,
-                score=round(kandidat[0]["score"], 4) if kandidat else 0.0,
-            )
+        intent = hasil.get("intent")
         return jsonify(
-            cocok=True,
-            intent=terbaik["intent"]["tag"],
-            score=round(terbaik["score"], 4),
+            reply=hasil.get("reply", ""),
+            cocok=intent not in {"fallback", "referensi", None},
+            intent=intent,
+            score=hasil.get("score", 0.0),
+            threshold=hasil.get("threshold", float(app.config["THRESHOLD"])),
+            kandidat=hasil.get("candidates", [])[:3],
+            source=hasil.get("source"),
         )
 
     @app.delete("/api/admin/pola/<int:pola_id>")

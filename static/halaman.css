@@ -23,6 +23,7 @@ button:disabled { background: #9ca3af; cursor: not-allowed; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 12px; }
 .ringkasan-latihan { margin-top: 22px; }
+.katalog-paginasi { margin-bottom: 18px; }
 .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 12px; padding: 14px 16px; min-width: 0; }
 .kartu h3 { margin: 0 0 6px; font-size: 1.02rem; }
 .kartu p { margin: 6px 0 0; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }

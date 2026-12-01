@@ -9,6 +9,11 @@ const metrik = {
   level: document.getElementById("m-level"),
   alat: document.getElementById("m-alat"),
 };
+const halamanEl = document.getElementById("halaman");
+const sebelumnya = document.getElementById("sebelumnya");
+const berikutnya = document.getElementById("berikutnya");
+const BATAS_PER_HALAMAN = 20;
+let offset = 0, total = 0;
 
 // Terjemahan hanya untuk tampilan; nilai di database tidak diubah supaya filter tetap jalan.
 const TERJEMAHAN = {
@@ -87,21 +92,34 @@ function perbaruiMetrik(data) {
 }
 
 async function muat() {
-  const params = new URLSearchParams({ limit: "20" });
+  const params = new URLSearchParams({
+    limit: String(BATAS_PER_HALAMAN),
+    offset: String(offset),
+  });
   kontrol.forEach((el) => { if (el.value) params.set(el.id, el.value); });
   info.textContent = "Memuat...";
   try {
     const res = await fetch("/api/latihan?" + params.toString());
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Gagal memuat data.");
+    total = data.count ?? data.latihan.length;
     daftar.replaceChildren(...data.latihan.map(buatKartu));
     tabel.replaceChildren(...data.latihan.map(buatBaris));
     perbaruiMetrik(data);
-    info.textContent = data.count ? `Menampilkan ${data.count} latihan.` : "Tidak ada latihan yang cocok dengan filter.";
+    const halaman = Math.floor(offset / BATAS_PER_HALAMAN) + 1;
+    const maks = Math.max(1, Math.ceil(total / BATAS_PER_HALAMAN));
+    halamanEl.textContent = `Halaman ${halaman} / ${maks} (${total} latihan)`;
+    sebelumnya.disabled = offset <= 0;
+    berikutnya.disabled = offset + BATAS_PER_HALAMAN >= total;
+    info.textContent = total
+      ? `Menampilkan ${data.latihan.length} dari ${total} latihan.`
+      : "Tidak ada latihan yang cocok dengan filter.";
   } catch (err) {
     daftar.replaceChildren();
     tabel.replaceChildren();
     metrik.total.textContent = "0";
+    halamanEl.textContent = "Halaman 1 / 1 (0 latihan)";
+    sebelumnya.disabled = true; berikutnya.disabled = true;
     info.textContent = "";
     const pesan = document.createElement("p");
     pesan.className = "galat";
@@ -110,6 +128,12 @@ async function muat() {
   }
 }
 
-kontrol.forEach((el) => el.addEventListener("change", muat));
+kontrol.forEach((el) => el.addEventListener("change", () => { offset = 0; muat(); }));
+sebelumnya.addEventListener("click", () => {
+  offset = Math.max(0, offset - BATAS_PER_HALAMAN); muat();
+});
+berikutnya.addEventListener("click", () => {
+  offset += BATAS_PER_HALAMAN; muat();
+});
 document.getElementById("filter").addEventListener("submit", (e) => e.preventDefault());
 muat();

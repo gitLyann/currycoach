@@ -253,13 +253,22 @@ def simpan_latihan(database: str | Path, exercises: list[dict]) -> int:
         return connection.total_changes - sebelum
 
 
-def cari_latihan(database: str | Path, level: str | None = None,
-                 alat: str | None = None, otot: str | None = None,
-                 limit: int = 5, kata: str | None = None) -> list[dict]:
-    """Cari katalog latihan dengan filter level, alat, otot, dan kata kunci bebas.
+# Filter otot menerima dua bahasa: label dropdown (Indonesia) dan data wger (Inggris).
+_KELOMPOK_OTOT = (
+    ("tangan", "arms"),
+    ("kaki", "legs"),
+    ("dada", "chest"),
+    ("perut", "abs"),
+    ("punggung", "back"),
+    ("bahu", "shoulders"),
+    ("pantat", "glutes"),
+)
+PETA_OTOT = {kata: varian for varian in _KELOMPOK_OTOT for kata in varian}
 
-    Latihan basket buatan CurryCoach (source 'curry') ditampilkan lebih dulu.
-    """
+
+def _filter_latihan(level: str | None, alat: str | None,
+                    otot: str | None, kata: str | None) -> tuple[str, list]:
+    """Susun klausa WHERE dan nilainya untuk pencarian latihan."""
     klausa, nilai = [], []
     if kata:
         klausa.append("(lower(name) LIKE ? OR lower(category) LIKE ?)")
@@ -277,18 +286,46 @@ def cari_latihan(database: str | Path, level: str | None = None,
             klausa.append("lower(equipment) LIKE ?")
             nilai.append(f"%{str(alat).strip().lower()}%")
     if otot:
-        klausa.append("(lower(muscles) LIKE ? OR lower(category) LIKE ?)")
-        nilai.extend([f"%{str(otot).strip().lower()}%"] * 2)
-    where = " WHERE " + " AND ".join(klausa) if klausa else ""
-    nilai.append(max(1, min(int(limit), 20)))
+        kunci = str(otot).strip().lower()
+        varian = PETA_OTOT.get(kunci, (kunci,))
+        bagian = []
+        for istilah in varian:
+            bagian.append("(lower(muscles) LIKE ? OR lower(category) LIKE ?)")
+            nilai.extend([f"%{istilah}%"] * 2)
+        klausa.append("(" + " OR ".join(bagian) + ")")
+    return (" WHERE " + " AND ".join(klausa) if klausa else ""), nilai
+
+
+def cari_latihan(database: str | Path, level: str | None = None,
+                 alat: str | None = None, otot: str | None = None,
+                 limit: int = 5, kata: str | None = None,
+                 offset: int = 0) -> list[dict]:
+    """Cari katalog latihan dengan filter, pagination, dan kata kunci bebas.
+
+    Latihan basket buatan CurryCoach (source 'curry') ditampilkan lebih dulu.
+    """
+    where, nilai = _filter_latihan(level, alat, otot, kata)
+    nilai.extend([max(1, min(int(limit), 20)), max(0, int(offset))])
     with get_connection(database) as connection:
         rows = connection.execute(
             "SELECT id, name, category, equipment, muscles, level, description "
             f"FROM exercises{where} "
-            "ORDER BY CASE WHEN source = 'curry' THEN 0 ELSE 1 END, id LIMIT ?",
+            "ORDER BY CASE source WHEN 'manual' THEN 0 WHEN 'curry' THEN 1 ELSE 2 END, id DESC "
+            "LIMIT ? OFFSET ?",
             nilai,
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def hitung_latihan(database: str | Path, level: str | None = None,
+                   alat: str | None = None, otot: str | None = None,
+                   kata: str | None = None) -> int:
+    """Hitung total latihan yang cocok dengan filter (tanpa pagination)."""
+    where, nilai = _filter_latihan(level, alat, otot, kata)
+    with get_connection(database) as connection:
+        return int(connection.execute(
+            f"SELECT COUNT(*) FROM exercises{where}", nilai
+        ).fetchone()[0])
 
 
 def latihan_populer(database: str | Path, limit: int = 6) -> list[dict]:
