@@ -188,5 +188,105 @@
     "muscles": "Bahu, tangan",
     "description": "Dua pemain bergantian menembak dari titik pilihan. Yang gagal meniru tembakan lawan mendapat satu huruf H-O-R-S-E.",
     "source": "curry"
+  },
+  {
+    "external_id": -20,
+    "name": "Pivot dan putar badan",
+    "category": "Dribble",
+    "level": "pemula",
+    "equipment": "bola",
+    "muscles": "Legs",
+    "description": "Pegang bola, angkat satu kaki sebagai poros, lalu putar badan setengah lingkaran. Ulangi 15 kali per kaki tanpa bola jatuh.",
+    "source": "curry"
+  },
+  {
+    "external_id": -21,
+    "name": "Langkah silang tanpa bola",
+    "category": "Dribble",
+    "level": "pemula",
+    "equipment": "tanpa alat",
+    "muscles": "Legs",
+    "description": "Berdiri dengan kaki selebar bahu. Silang kaki kanan ke depan, lalu kaki kiri, sambil menjaga pinggul tetap rendah. Lakukan 20 langkah.",
+    "source": "curry"
+  },
+  {
+    "external_id": -22,
+    "name": "Push-up untuk bahu",
+    "category": "Kebugaran",
+    "level": "pemula",
+    "equipment": "tanpa alat",
+    "muscles": "Shoulders",
+    "description": "Tangan selebar bahu, tubuh lurus. Turunkan dada dekat lantai lalu dorong kembali. Lakukan 3 set 8 kali.",
+    "source": "curry"
+  },
+  {
+    "external_id": -23,
+    "name": "Wall sit 30 detik",
+    "category": "Kebugaran",
+    "level": "pemula",
+    "equipment": "tanpa alat",
+    "muscles": "Legs",
+    "description": "Sandarkan punggung ke dinding dengan paha sejajar lantai. Tahan 30 detik, ulangi 3 set untuk melatih daya tahan kaki.",
+    "source": "curry"
+  },
+  {
+    "external_id": -24,
+    "name": "Sit-up pendek",
+    "category": "Kebugaran",
+    "level": "pemula",
+    "equipment": "tanpa alat",
+    "muscles": "Abs",
+    "description": "Berbaring dengan lutut ditekuk. Angkat bahu tanpa menarik leher, lalu turunkan perlahan. Lakukan 3 set 12 kali.",
+    "source": "curry"
+  },
+  {
+    "external_id": -25,
+    "name": "Penguatan punggung",
+    "category": "Kebugaran",
+    "level": "menengah",
+    "equipment": "tanpa alat",
+    "muscles": "Back",
+    "description": "Berbaring telungkup, angkat dada dan kaki sedikit dari lantai selama 5 detik. Ulangi 10 kali untuk melatih otot punggung.",
+    "source": "curry"
+  },
+  {
+    "external_id": -26,
+    "name": "Umpan dada sambil bergerak",
+    "category": "Passing",
+    "level": "menengah",
+    "equipment": "bola, rekan",
+    "muscles": "Arms",
+    "description": "Umpan dada ke rekan, lalu segera bergeser ke sisi dan terima umpan balik. Jaga siku dan pergelangan tetap siap.",
+    "source": "curry"
+  },
+  {
+    "external_id": -27,
+    "name": "Layup dengan kontak ringan",
+    "category": "Finishing",
+    "level": "lanjutan",
+    "equipment": "bola, ring, rekan",
+    "muscles": "Legs",
+    "description": "Lakukan layup sambil rekan memberikan kontak ringan di bahu. Fokus menjaga keseimbangan dan menyelesaikan tembakan.",
+    "source": "curry"
+  },
+  {
+    "external_id": -28,
+    "name": "Pass dada fokus otot dada",
+    "category": "Passing",
+    "level": "pemula",
+    "equipment": "bola, rekan",
+    "muscles": "Chest",
+    "description": "Berdiri 3 meter dari rekan. Dorong bola dari depan dada dengan dua tangan, lalu tangkap umpan balik. Ulangi 20 kali.",
+    "source": "curry"
+  },
+  {
+    "external_id": -29,
+    "name": "Jembatan pinggul",
+    "category": "Kebugaran",
+    "level": "menengah",
+    "equipment": "tanpa alat",
+    "muscles": "Glutes",
+    "description": "Berbaring dengan lutut ditekuk, angkat pinggul hingga tubuh lurus dari bahu ke lutut. Tahan 5 detik, ulangi 12 kali.",
+    "source": "curry"
   }
 ]

@@ -10,6 +10,34 @@ const metrik = {
   alat: document.getElementById("m-alat"),
 };
 
+// Terjemahan hanya untuk tampilan; nilai di database tidak diubah supaya filter tetap jalan.
+const TERJEMAHAN = {
+  level: {
+    pemula: "Pemula", menengah: "Menengah", lanjutan: "Lanjutan",
+  },
+  kategori: {
+    legs: "Kaki", chest: "Dada", abs: "Perut", arms: "Tangan",
+    back: "Punggung", shoulders: "Bahu", glutes: "Pantat",
+    dribble: "Dribble", shooting: "Shooting", passing: "Umpan",
+    finishing: "Finishing", defense: "Bertahan", footwork: "Footwork",
+    kebugaran: "Kebugaran", permainan: "Permainan",
+  },
+  alat: {
+    "tanpa alat": "Tanpa alat", none: "Tanpa alat", bola: "Bola",
+    "bola, ring": "Bola, ring", "bola, rekan": "Bola, rekan",
+    "bola, dinding": "Bola, dinding", "bola, bola kedua": "Dua bola",
+    "bola, ring, rekan": "Bola, ring, rekan", tali: "Tali", ring: "Ring",
+    rekan: "Rekan",
+  },
+};
+
+function terjemah(kelompok, nilai) {
+  if (!nilai) return "-";
+  const kunci = String(nilai).trim().toLowerCase();
+  const peta = TERJEMAHAN[kelompok] || {};
+  return Object.prototype.hasOwnProperty.call(peta, kunci) ? peta[kunci] : nilai;
+}
+
 function teksPilihan(id) {
   const el = document.getElementById(id);
   return el.selectedOptions[0]?.textContent || "Semua";
@@ -21,7 +49,8 @@ function buatKartu(item) {
   const judul = document.createElement("h3");
   judul.textContent = item.name;               // textContent: aman dari kode berbahaya
   kartu.appendChild(judul);
-  [[item.level, ""], [item.category, ""], [item.equipment, "emas"]].forEach(([teks, kelas]) => {
+  [[terjemah("level", item.level), ""], [terjemah("kategori", item.category), ""],
+   [terjemah("alat", item.equipment), "emas"]].forEach(([teks, kelas]) => {
     if (!teks) return;
     const chip = document.createElement("span");
     chip.className = "chip " + kelas;
@@ -39,9 +68,9 @@ function buatBaris(item) {
   const baris = document.createElement("tr");
   [
     ["Nama", item.name],
-    ["Level", item.level || "-"],
-    ["Kategori", item.category || "-"],
-    ["Alat", item.equipment || "-"],
+    ["Level", terjemah("level", item.level)],
+    ["Kategori", terjemah("kategori", item.category)],
+    ["Alat", terjemah("alat", item.equipment)],
   ].forEach(([label, nilai]) => {
     const sel = document.createElement("td");
     sel.dataset.label = label;
