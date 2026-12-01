@@ -21,6 +21,23 @@ async function api(url, metode = "GET", badan) {
   return data;
 }
 
+async function ujiPola(kalimat) {
+  const res = await fetch("/api/admin/pola/uji", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Key": $("kunci").value },
+    body: JSON.stringify({ kalimat }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Uji pola gagal.");
+  return data;
+}
+
+function ringkasanUji(uji) {
+  return uji.cocok
+    ? ` Uji: dikenali sebagai ${uji.intent} (${(Number(uji.score) * 100).toFixed(0)}%).`
+    : " Uji: kalimat ini belum dikenali. Periksa kembali polanya.";
+}
+
 function tombol(teks, kelas, aksi) {
   const b = document.createElement("button"); b.type = "button"; b.textContent = teks;
   if (kelas) b.className = kelas; b.addEventListener("click", aksi); return b;
@@ -45,9 +62,12 @@ async function muatPola() {
     const b = tak.insertRow(); sel(b, q.text, "Pertanyaan"); sel(b, q.total, "Frekuensi");
     const pilih = document.createElement("select"); pilih.setAttribute("aria-label", "Intent untuk: " + q.text);
     tagIntent.forEach((t) => { const o = document.createElement("option"); o.value = t; o.textContent = t; pilih.appendChild(o); });
-    const wadah = sel(b, "", "Intent"); wadah.append(pilih, tombol("Tambahkan", "", async () => {
+    const wadah = sel(b, "", "Intent"); wadah.className = "aksi-kolom";
+    wadah.append(pilih, tombol("Tambahkan", "", async () => {
       try { await api("/api/admin/pola", "POST", { tag: pilih.value, pattern: q.text });
-            status("status-pola", `Pola ditambahkan ke ${pilih.value}.`, true); await muatPola(); }
+            const uji = await ujiPola(q.text);
+            status("status-pola", `Pola ditambahkan ke ${pilih.value}.` + ringkasanUji(uji), uji.cocok);
+            await muatPola(); }
       catch (e) { status("status-pola", e.message); } }));
   });
   if (!(stat.unrecognized_questions || []).length) { const b = tak.insertRow(); const c = b.insertCell(); c.colSpan = 3; c.textContent = "Belum ada pertanyaan yang tidak dikenali."; }
@@ -55,8 +75,12 @@ async function muatPola() {
 
 $("form-pola").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await api("/api/admin/pola", "POST", { tag: $("pola-tag").value, pattern: $("pola-teks").value });
-        $("pola-teks").value = ""; status("status-pola", "Pola ditambahkan.", true); await muatPola(); }
+  const pola = $("pola-teks").value;
+  try { await api("/api/admin/pola", "POST", { tag: $("pola-tag").value, pattern: pola });
+        const uji = await ujiPola(pola);
+        $("pola-teks").value = "";
+        status("status-pola", "Pola ditambahkan." + ringkasanUji(uji), uji.cocok);
+        await muatPola(); }
   catch (err) { status("status-pola", err.message); }
 });
 
@@ -78,7 +102,8 @@ async function muatLatihan() {
     const b = badan.insertRow();
     sel(b, item.name, "Nama"); sel(b, item.category, "Kategori"); sel(b, item.level, "Level");
     sel(b, item.equipment, "Alat"); sel(b, item.source, "Sumber");
-    sel(b, "", "Aksi").append(
+    const aksi = sel(b, "", "Aksi"); aksi.className = "aksi-kolom";
+    aksi.append(
       tombol("Ubah", "sekunder", () => { isiForm(item); window.scrollTo({ top: $("form-latihan").offsetTop - 80, behavior: "smooth" }); }),
       tombol("Hapus", "bahaya", async () => {
         if (!confirm(`Hapus latihan "${item.name}"?`)) return;

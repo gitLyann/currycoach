@@ -446,6 +446,30 @@ def create_app(test_config: dict | None = None) -> Flask:
                 return jsonify(error=f"Pola sudah ada di intent '{item['tag']}'."), 409
         return jsonify(id=simpan_pola_tambahan(app.config["DATABASE"], tag, pola)), 201
 
+    @app.post("/api/admin/pola/uji")
+    def admin_uji_pola():
+        """Uji apakah sebuah kalimat sudah dikenali, tanpa menyimpan riwayat."""
+        if not admin_diizinkan():
+            return jsonify(error="Akses admin ditolak."), 401
+        data = request.get_json(silent=True)
+        kalimat = str(data.get("kalimat", "")).strip() if isinstance(data, dict) else ""
+        if not kalimat:
+            return jsonify(error="Kalimat wajib diisi."), 400
+        terbaik, kandidat = cari_intent_detail(
+            kalimat, intents_aktif(), float(app.config["THRESHOLD"])
+        )
+        if terbaik is None:
+            return jsonify(
+                cocok=False,
+                intent=None,
+                score=round(kandidat[0]["score"], 4) if kandidat else 0.0,
+            )
+        return jsonify(
+            cocok=True,
+            intent=terbaik["intent"]["tag"],
+            score=round(terbaik["score"], 4),
+        )
+
     @app.delete("/api/admin/pola/<int:pola_id>")
     def admin_hapus_pola(pola_id):
         if not admin_diizinkan():

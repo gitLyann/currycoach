@@ -58,6 +58,7 @@ th { color: var(--biru); }
 .form-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .form-grid .lebar { flex: 1 1 100%; }
 .aksi { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.aksi-kolom { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .panel-kelola { background: #fff; border: 1px solid var(--garis); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
 .sel-aksi { white-space: nowrap; }
 .status { min-height: 1.4em; font-size: .92rem; margin: 6px 0; }
